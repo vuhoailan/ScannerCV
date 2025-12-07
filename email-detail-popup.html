@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Google Sans', 'Segoe UI', sans-serif;
+      font-size: 14px;
+      color: #202124;
+      background: #f8f9fa;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 100%;
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    h2 {
+      color: #1a73e8;
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+    
+    .subtitle {
+      color: #5f6368;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #5f6368;
+    }
+    
+    .spinner {
+      border: 3px solid #e8eaed;
+      border-top: 3px solid #1a73e8;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .error {
+      background: #fce8e6;
+      color: #c5221f;
+      padding: 16px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      border-left: 4px solid #ea4335;
+    }
+    
+    .error strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+    
+    .status-group {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #e8eaed;
+    }
+    
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e8eaed;
+    }
+    
+    .status-title {
+      font-weight: 600;
+      font-size: 15px;
+      color: #202124;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .status-count {
+      background: #1a73e8;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .candidate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .candidate-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: white;
+      border-radius: 6px;
+      border: 1px solid #e8eaed;
+      transition: all 0.2s;
+    }
+    
+    .candidate-item:hover {
+      border-color: #1a73e8;
+      box-shadow: 0 2px 4px rgba(26, 115, 232, 0.1);
+    }
+    
+    .candidate-checkbox {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    
+    .candidate-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .candidate-name {
+      font-weight: 500;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .candidate-details {
+      font-size: 12px;
+      color: #5f6368;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .select-all-container {
+      background: #e8f0fe;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .select-all-container input {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    
+    .select-all-container label {
+      cursor: pointer;
+      font-weight: 500;
+      color: #1a73e8;
+      user-select: none;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #e8eaed;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #1765cc;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    
+    .btn-primary:disabled {
+      background: #dadce0;
+      color: #80868b;
+      cursor: not-allowed;
+    }
+    
+    .btn-secondary {
+      background: #f1f3f4;
+      color: #5f6368;
+    }
+    
+    .btn-secondary:hover {
+      background: #e8eaed;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #5f6368;
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    
+    .summary {
+      background: #e8f0fe;
+      padding: 16px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .summary-count {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a73e8;
+      margin-bottom: 4px;
+    }
+    
+    .summary-label {
+      font-size: 13px;
+      color: #5f6368;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="container">
+    <h2>📧 Gửi Email Hàng loạt</h2>
+    <div class="subtitle">Chọn ứng viên để gửi email tự động theo trạng thái</div>
+    
+    <div id="content">
+      <div class="loading">
+        <div class="spinner"></div>
+        <div>Đang tải danh sách ứng viên...</div>
+      </div>
+    </div>
+    
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="google.script.host.close()">
+        ❌ Đóng
+      </button>
+      <button id="sendBtn" class="btn btn-primary" onclick="sendSelectedEmails()" disabled>
+        <span id="sendBtnText">📤 Gửi Email</span>
+      </button>
+    </div>
+  </div>
+  
+  <script>
+    var pendingEmails = {};
+    var selectedRows = [];
+    
+    // ✅ Load data on page load
+    window.onload = function() {
+      loadPendingEmails();
+    };
+    
+    // ✅ FIX: Thêm timeout và error handling
+    function loadPendingEmails() {
+      var timeoutId = setTimeout(function() {
+        showError("Timeout: Không thể tải danh sách email. Vui lòng thử lại.");
+      }, 15000); // 15 seconds timeout
+      
+      google.script.run
+        .withSuccessHandler(function(data) {
+          clearTimeout(timeoutId);
+          pendingEmails = data;
+          renderPendingEmails();
+        })
+        .withFailureHandler(function(error) {
+          clearTimeout(timeoutId);
+          console.error("Error loading pending emails:", error);
+          showError("Lỗi: " + error.message + ". Vui lòng thử lại.");
+        })
+        .getPendingEmails(); // ✅ Function này đã được thêm vào uiController.gs
+    }
+    
+    function renderPendingEmails() {
+      if (!pendingEmails || Object.keys(pendingEmails).length === 0) {
+        showEmptyState();
+        return;
+      }
+      
+      var totalCount = 0;
+      for (var status in pendingEmails) {
+        totalCount += pendingEmails[status].length;
+      }
+      
+      var html = '';
+      
+      // Summary
+      html += '<div class="summary">';
+      html += '  <div class="summary-count">' + totalCount + '</div>';
+      html += '  <div class="summary-label">Ứng viên chờ gửi email</div>';
+      html += '</div>';
+      
+      // Group by status
+      for (var status in pendingEmails) {
+        var candidates = pendingEmails[status];
+        
+        html += '<div class="status-group">';
+        html += '  <div class="status-header">';
+        html += '    <div class="status-title">';
+        html += '      📩 ' + status;
+        html += '    </div>';
+        html += '    <div class="status-count">' + candidates.length + ' người</div>';
+        html += '  </div>';
+        
+        // Select all checkbox
+        html += '  <div class="select-all-container">';
+        html += '    <input type="checkbox" id="selectAll_' + status.replace(/\s/g, '_') + '" ';
+        html += '           onchange="toggleGroupSelection(\'' + status + '\', this.checked)">';
+        html += '    <label for="selectAll_' + status.replace(/\s/g, '_') + '">Chọn tất cả</label>';
+        html += '  </div>';
+        
+        html += '  <div class="candidate-list">';
+        
+        for (var i = 0; i < candidates.length; i++) {
+          var candidate = candidates[i];
+          
+          html += '  <div class="candidate-item">';
+          html += '    <input type="checkbox" class="candidate-checkbox" ';
+          html += '           data-row="' + candidate.rowIndex + '" ';
+          html += '           data-status="' + status + '" ';
+          html += '           onchange="updateSelection()">';
+          html += '    <div class="candidate-info">';
+          html += '      <div class="candidate-name">' + (candidate.name || 'N/A') + '</div>';
+          html += '      <div class="candidate-details">';
+          html += '        ' + (candidate.position || 'N/A') + ' • ' + (candidate.email || 'N/A');
+          html += '      </div>';
+          html += '    </div>';
+          html += '  </div>';
+        }
+        
+        html += '  </div>'; // End candidate-list
+        html += '</div>'; // End status-group
+      }
+      
+      document.getElementById('content').innerHTML = html;
+      updateSelection();
+    }
+    
+    function toggleGroupSelection(status, checked) {
+      var checkboxes = document.querySelectorAll('.candidate-checkbox[data-status="' + status + '"]');
+      for (var i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].checked = checked;
+      }
+      updateSelection();
+    }
+    
+    function updateSelection() {
+      var checkboxes = document.querySelectorAll('.candidate-checkbox:checked');
+      selectedRows = [];
+      
+      for (var i = 0; i < checkboxes.length; i++) {
+        selectedRows.push(parseInt(checkboxes[i].getAttribute('data-row')));
+      }
+      
+      var sendBtn = document.getElementById('sendBtn');
+      var sendBtnText = document.getElementById('sendBtnText');
+      
+      if (selectedRows.length > 0) {
+        sendBtn.disabled = false;
+        sendBtnText.textContent = '📤 Gửi ' + selectedRows.length + ' Email';
+      } else {
+        sendBtn.disabled = true;
+        sendBtnText.textContent = '📤 Gửi Email';
+      }
+    }
+    
+    function sendSelectedEmails() {
+      if (selectedRows.length === 0) {
+        alert('⚠️ Vui lòng chọn ít nhất 1 ứng viên!');
+        return;
+      }
+      
+      var confirmMsg = 'Bạn có chắc chắn muốn gửi email cho ' + selectedRows.length + ' ứng viên?\n\n';
+      confirmMsg += 'Email sẽ được gửi tự động dựa trên trạng thái hiện tại.';
+      
+      if (!confirm(confirmMsg)) {
+        return;
+      }
+      
+      // Show progress dialog
+      showProgress();
+      
+      google.script.run
+        .withSuccessHandler(function(results) {
+          showResults(results);
+        })
+        .withFailureHandler(function(error) {
+          console.error("Error sending emails:", error);
+          alert('❌ Lỗi: ' + error.message);
+          google.script.host.close();
+        })
+        .sendBatchEmails(selectedRows);
+    }
+    
+    function showProgress() {
+      var html = '<div class="loading">';
+      html += '  <div class="spinner"></div>';
+      html += '  <div>Đang gửi ' + selectedRows.length + ' email...</div>';
+      html += '  <div style="margin-top: 12px; font-size: 12px; color: #5f6368;">';
+      html += '    Vui lòng không đóng cửa sổ này.';
+      html += '  </div>';
+      html += '</div>';
+      
+      document.getElementById('content').innerHTML = html;
+      document.getElementById('sendBtn').disabled = true;
+    }
+    
+    function showResults(results) {
+      var html = '<div style="text-align: center; padding: 24px;">';
+      
+      if (results.success > 0) {
+        html += '<div style="font-size: 48px; margin-bottom: 16px;">✅</div>';
+        html += '<h3 style="color: #34a853; margin-bottom: 8px;">Gửi email thành công!</h3>';
+        html += '<p style="color: #5f6368; margin-bottom: 20px;">';
+        html += '  Đã gửi <strong>' + results.success + '/' + results.total + '</strong> email';
+        html += '</p>';
+      }
+      
+      if (results.failed > 0) {
+        html += '<div style="background: #fce8e6; padding: 16px; border-radius: 6px; margin-bottom: 16px; text-align: left;">';
+        html += '  <strong style="color: #c5221f;">⚠️ ' + results.failed + ' email gửi thất bại:</strong>';
+        html += '  <ul style="margin-top: 8px; padding-left: 20px; color: #5f6368; font-size: 12px;">';
+        
+        for (var i = 0; i < Math.min(results.errors.length, 5); i++) {
+          var err = results.errors[i];
+          html += '<li>' + (err.email || 'Row ' + err.row) + ': ' + err.error + '</li>';
+        }
+        
+        if (results.errors.length > 5) {
+          html += '<li>... và ' + (results.errors.length - 5) + ' lỗi khác</li>';
+        }
+        
+        html += '  </ul>';
+        html += '</div>';
+      }
+      
+      html += '<button class="btn btn-primary" onclick="google.script.host.close()" style="width: auto;">';
+      html += '  ✓ Đóng';
+      html += '</button>';
+      
+      html += '</div>';
+      
+      document.getElementById('content').innerHTML = html;
+    }
+    
+    function showError(message) {
+      var html = '<div class="error">';
+      html += '  <strong>❌ Lỗi</strong>';
+      html += '  <div>' + message + '</div>';
+      html += '</div>';
+      html += '<div class="empty-state">';
+      html += '  <button class="btn btn-primary" onclick="loadPendingEmails()">🔄 Thử lại</button>';
+      html += '</div>';
+      
+      document.getElementById('content').innerHTML = html;
+    }
+    
+    function showEmptyState() {
+      var html = '<div class="empty-state">';
+      html += '  <div class="empty-state-icon">📭</div>';
+      html += '  <h3 style="margin-bottom: 8px; color: #202124;">Không có email chờ gửi</h3>';
+      html += '  <p style="color: #5f6368; margin-bottom: 20px;">';
+      html += '    Hãy tick ☑️ cột "Gửi email" trong sheet để chọn ứng viên.';
+      html += '  </p>';
+      html += '  <button class="btn btn-secondary" onclick="google.script.host.close()">Đóng</button>';
+      html += '</div>';
+      
+      document.getElementById('content').innerHTML = html;
+    }
+  </script>
+  
+</body>
+</html>

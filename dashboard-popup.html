@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>Dashboard Phân Tích Tuyển Dụng</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+    
+    :root {
+      --primary: #0066cc;
+      --success: #00a86b;
+      --warning: #ff8c00;
+      --danger: #dc3545;
+      --info: #17a2b8;
+      --purple: #7c3aed;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+      --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      overflow-y: auto;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+    
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 24px 32px;
+      box-shadow: var(--shadow-lg);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .header-content {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    
+    .header-subtitle {
+      font-size: 14px;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+    
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    
+    .btn-white {
+      background: white;
+      color: var(--purple);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .btn-white:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #008c5a;
+      transform: translateY(-2px);
+    }
+    
+    /* ===== CONTAINER ===== */
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+    
+    /* ===== SECTION ===== */
+    .section {
+      margin-bottom: 32px;
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gray-900);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .section-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    
+    /* ===== KPI GRID ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    
+    .kpi-card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--card-color) 0%, var(--card-color-light) 100%);
+    }
+    
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+    
+    .kpi-value-container {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    
+    .kpi-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--gray-900);
+      line-height: 1;
+    }
+    
+    .kpi-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    
+    .kpi-trend.positive {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .kpi-trend.negative {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .kpi-trend.neutral {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+    
+    .kpi-subtext {
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+    
+    /* ===== COMPARISON CARDS ===== */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    
+    .comparison-card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+    }
+    
+    .comparison-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .comparison-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+    }
+    
+    .comparison-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    
+    .comparison-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    
+    .comparison-stat {
+      flex: 1;
+    }
+    
+    .comparison-stat-label {
+      font-size: 11px;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    
+    .comparison-stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+    
+    .comparison-stat-change {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .comparison-stat-change.up {
+      color: var(--success);
+    }
+    
+    .comparison-stat-change.down {
+      color: var(--danger);
+    }
+    
+    /* ===== CHARTS ===== */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    
+    .chart-card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+    }
+    
+    .chart-card.full-width {
+      grid-column: 1 / -1;
+    }
+    
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--gray-100);
+    }
+    
+    .chart-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    
+    .chart-subtitle {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 300px;
+    }
+    
+    .chart-container.tall {
+      height: 400px;
+    }
+    
+    /* ===== TABLES ===== */
+    .table-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    
+    .table-header {
+      padding: 20px 24px;
+      border-bottom: 2px solid var(--gray-100);
+    }
+    
+    .table-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    
+    .table-container {
+      overflow-x: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    th {
+      background: var(--gray-50);
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gray-700);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--gray-200);
+    }
+    
+    td {
+      padding: 16px 20px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-700);
+    }
+    
+    tr:hover {
+      background: var(--gray-50);
+    }
+    
+    tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    
+    .badge-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .badge-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .badge-info {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .badge-primary {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--gray-100);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--info) 100%);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    
+    /* ===== METRIC ITEM ===== */
+    .metric-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    
+    .metric-item:last-child {
+      border-bottom: none;
+    }
+    
+    .metric-label {
+      font-size: 14px;
+      color: var(--gray-700);
+      font-weight: 500;
+    }
+    
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    
+    /* ===== LOADING ===== */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      gap: 16px;
+    }
+    
+    .spinner {
+      border: 4px solid var(--gray-200);
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+      font-size: 16px;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+    
+    /* ===== RANK INDICATOR ===== */
+    .rank {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    
+    .rank.gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: white;
+    }
+    
+    .rank.silver {
+      background: linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%);
+      color: white;
+    }
+    
+    .rank.bronze {
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+      color: white;
+    }
+    
+    .rank.normal {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+    
+    /* ===== QUALITY INDICATOR ===== */
+    .quality-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .quality-high {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .quality-medium {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .quality-low {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    /* ===== DROPOFF STAGE ===== */
+    .dropoff-stage {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    
+    .dropoff-stage:last-child {
+      border-bottom: none;
+    }
+    
+    .dropoff-stage-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+    
+    .dropoff-metrics {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    
+    .dropoff-value {
+      text-align: right;
+    }
+    
+    .dropoff-number {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    
+    .dropoff-label {
+      font-size: 11px;
+      color: var(--gray-500);
+      text-transform: uppercase;
+    }
+    
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* ===== FILTER PANEL ===== */
+    .filter-panel {
+      background: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      display: none;
+    }
+    
+    .filter-panel.active {
+      display: block;
+    }
+    
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    
+    .filter-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+    
+    .filter-group input,
+    .filter-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    
+    .filter-group input:focus,
+    .filter-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    .filter-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="header">
+    <div class="header-content">
+      <div class="header-title">
+        <h1>Dashboard Phân Tích Tuyển Dụng</h1>
+        <div class="header-subtitle">Theo dõi hiệu suất tuyển dụng thời gian thực</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-white" onclick="toggleFilters()">🔍 Bộ lọc</button>
+        <button class="btn btn-white" onclick="loadDashboard()">🔄 Làm mới</button>
+        <button class="btn btn-success" onclick="downloadReport()">📥 Xuất CSV</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container">
+    
+    <!-- Filter Panel -->
+    <div id="filterPanel" class="filter-panel">
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label>Từ ngày</label>
+          <input type="date" id="filterStartDate">
+        </div>
+        <div class="filter-group">
+          <label>Đến ngày</label>
+          <input type="date" id="filterEndDate">
+        </div>
+        <div class="filter-group">
+          <label>Vị trí</label>
+          <select id="filterPosition" multiple></select>
+        </div>
+        <div class="filter-group">
+          <label>Nguồn</label>
+          <select id="filterSource" multiple></select>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-white" onclick="clearFilters()">Xóa</button>
+        <button class="btn btn-success" onclick="applyFilters()">Áp dụng</button>
+      </div>
+    </div>
+    
+    <!-- Loading State -->
+    <div id="loadingContainer" class="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">Đang tải dữ liệu...</div>
+    </div>
+    
+    <!-- Main Dashboard Content -->
+    <div id="dashboardContent" style="display: none;">
+      
+      <!-- KPI Cards -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+      
+      <!-- Time Comparison -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <div class="section-icon">📊</div>
+            Xu hướng hiệu suất
+          </div>
+        </div>
+        <div class="comparison-grid" id="comparisonGrid"></div>
+      </div>
+      
+      <!-- Charts Section -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <div class="section-icon">📈</div>
+            Phễu tuyển dụng & Phân tích
+          </div>
+        </div>
+        <div class="charts-grid" id="chartsGrid"></div>
+      </div>
+      
+      <!-- Source ROI -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">💰 Phân tích ROI theo nguồn</div>
+        </div>
+        <div class="table-container" id="sourceROITable"></div>
+      </div>
+      
+      <!-- Recruiter Performance -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">🏆 Bảng xếp hạng Recruiter</div>
+        </div>
+        <div class="table-container" id="recruiterTable"></div>
+      </div>
+      
+      <!-- Position Analysis -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">🎯 Phân tích theo vị trí</div>
+        </div>
+        <div class="table-container" id="positionTable"></div>
+      </div>
+      
+      <!-- Drop-off Analysis -->
+      <div class="chart-card full-width">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">🔻 Phân tích ứng viên rớt</div>
+            <div class="chart-subtitle">Mất ứng viên ở đâu?</div>
+          </div>
+        </div>
+        <div id="dropoffAnalysis"></div>
+      </div>
+      
+      <!-- Top Candidates -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">⭐ Top 10 ứng viên theo điểm AI</div>
+        </div>
+        <div class="table-container" id="topCandidatesTable"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+  <script>
+    var dashboardData = null;
+    var filterOptions = null;
+    
+    // Initialize
+    window.onload = function() {
+      loadFilterOptions();
+      loadDashboard();
+    };
+    
+    function loadFilterOptions() {
+      google.script.run
+        .withSuccessHandler(function(options) {
+          filterOptions = options;
+          populateFilterDropdowns();
+        })
+        .withFailureHandler(function(error) {
+          console.error('Lỗi tải bộ lọc:', error);
+        })
+        .getFilterOptions();
+    }
+    
+    function populateFilterDropdowns() {
+      if (!filterOptions) return;
+      
+      var positionSelect = document.getElementById('filterPosition');
+      var sourceSelect = document.getElementById('filterSource');
+      
+      filterOptions.positions.forEach(function(pos) {
+        var option = document.createElement('option');
+        option.value = pos;
+        option.textContent = pos;
+        positionSelect.appendChild(option);
+      });
+      
+      filterOptions.sources.forEach(function(src) {
+        var option = document.createElement('option');
+        option.value = src;
+        option.textContent = src;
+        sourceSelect.appendChild(option);
+      });
+    }
+    
+    function toggleFilters() {
+      var panel = document.getElementById('filterPanel');
+      panel.classList.toggle('active');
+    }
+    
+    function clearFilters() {
+      document.getElementById('filterStartDate').value = '';
+      document.getElementById('filterEndDate').value = '';
+      document.getElementById('filterPosition').selectedIndex = -1;
+      document.getElementById('filterSource').selectedIndex = -1;
+      loadDashboard();
+    }
+    
+    function applyFilters() {
+      var filters = {
+        startDate: document.getElementById('filterStartDate').value,
+        endDate: document.getElementById('filterEndDate').value,
+        positions: Array.from(document.getElementById('filterPosition').selectedOptions).map(o => o.value),
+        sources: Array.from(document.getElementById('filterSource').selectedOptions).map(o => o.value)
+      };
+      
+      loadDashboard(filters);
+      toggleFilters();
+    }
+    
+    function loadDashboard(filters) {
+      document.getElementById('loadingContainer').style.display = 'flex';
+      document.getElementById('dashboardContent').style.display = 'none';
+      
+      google.script.run
+        .withSuccessHandler(function(data) {
+          dashboardData = data;
+          renderDashboard(data);
+          document.getElementById('loadingContainer').style.display = 'none';
+          document.getElementById('dashboardContent').style.display = 'block';
+        })
+        .withFailureHandler(function(error) {
+          console.error('Lỗi tải dashboard:', error);
+          alert('Lỗi tải dashboard: ' + error.message);
+          document.getElementById('loadingContainer').style.display = 'none';
+        })
+        .getDashboardData(filters || {});
+    }
+    
+    function renderDashboard(data) {
+      renderKPIs(data.kpis);
+      renderTimeComparison(data.timeComparison);
+      renderCharts(data);
+      renderSourceROI(data.sourceROI);
+      renderRecruiterPerformance(data.recruiterPerformance);
+      renderPositionAnalysis(data.positionAnalysis);
+      renderDropoffAnalysis(data.dropoffAnalysis);
+      renderTopCandidates(data.topCandidates);
+    }
+    
+    function renderKPIs(kpis) {
+      var cards = [
+        {
+          label: 'Tổng CV',
+          value: kpis.totalCV,
+          subtext: kpis.newCV + ' CV mới tháng này',
+          color: '#0066cc',
+          colorLight: '#4d94ff'
+        },
+        {
+          label: 'Tỷ lệ sàng lọc',
+          value: kpis.screeningRate + '%',
+          subtext: kpis.screening + ' CV đạt sơ tuyển',
+          color: '#00a86b',
+          colorLight: '#33ba85'
+        },
+        {
+          label: 'Tỷ lệ phỏng vấn',
+          value: kpis.interviewRate + '%',
+          subtext: kpis.interviewed + ' buổi phỏng vấn',
+          color: '#ff8c00',
+          colorLight: '#ffa333'
+        },
+        {
+          label: 'Tỷ lệ đạt',
+          value: kpis.passRate + '%',
+          subtext: kpis.passedInterview + ' đạt phỏng vấn',
+          color: '#7c3aed',
+          colorLight: '#9665f0'
+        },
+        {
+          label: 'Tỷ lệ offer',
+          value: kpis.offerRate + '%',
+          subtext: kpis.offered + ' offer đã gửi',
+          color: '#dc3545',
+          colorLight: '#e35d6a'
+        },
+        {
+          label: 'Đã tuyển',
+          value: kpis.hired,
+          subtext: kpis.hireRate + '% tỷ lệ tuyển',
+          color: '#00a86b',
+          colorLight: '#33ba85'
+        },
+        {
+          label: 'Thời gian tuyển dụng TB',
+          value: kpis.avgTimeToHire + ' ngày',
+          subtext: 'Từ CV đến onboard',
+          color: '#17a2b8',
+          colorLight: '#45b5c6'
+        },
+        {
+          label: 'Điểm AI trung bình',
+          value: kpis.avgAIScore + '/10',
+          subtext: 'Chất lượng ứng viên',
+          color: '#7c3aed',
+          colorLight: '#9665f0'
+        }
+      ];
+      
+      var html = '';
+      cards.forEach(function(card) {
+        html += `
+          <div class="kpi-card" style="--card-color: ${card.color}; --card-color-light: ${card.colorLight}">
+            <div class="kpi-label">${card.label}</div>
+            <div class="kpi-value-container">
+              <div class="kpi-value">${card.value}</div>
+            </div>
+            <div class="kpi-subtext">${card.subtext}</div>
+          </div>
+        `;
+      });
+      
+      document.getElementById('kpiGrid').innerHTML = html;
+    }
+    
+    function renderTimeComparison(comparison) {
+      var html = '';
+      
+      // Month over Month
+      var momGrowth = parseFloat(comparison.mom.growth);
+      var momTrend = momGrowth > 0 ? 'up' : momGrowth < 0 ? 'down' : 'neutral';
+      var momIcon = momGrowth > 0 ? '↑' : momGrowth < 0 ? '↓' : '→';
+      
+      html += `
+        <div class="comparison-card">
+          <div class="comparison-header">
+            <div class="comparison-icon">📅</div>
+            <div class="comparison-title">So với tháng trước</div>
+          </div>
+          <div class="comparison-stats">
+            <div class="comparison-stat">
+              <div class="comparison-stat-label">Tháng này</div>
+              <div class="comparison-stat-value">${comparison.mom.current.totalCV}</div>
+              <div class="comparison-stat-change ${momTrend}">
+                ${momIcon} ${Math.abs(momGrowth)}%
+              </div>
+            </div>
+            <div class="comparison-stat">
+              <div class="comparison-stat-label">Tháng trước</div>
+              <div class="comparison-stat-value">${comparison.mom.previous.totalCV}</div>
+              <div class="comparison-stat-change">
+                ${comparison.mom.previous.hired} tuyển được
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Quarter over Quarter
+      var qoqGrowth = parseFloat(comparison.qoq.growth);
+      var qoqTrend = qoqGrowth > 0 ? 'up' : qoqGrowth < 0 ? 'down' : 'neutral';
+      var qoqIcon = qoqGrowth > 0 ? '↑' : qoqGrowth < 0 ? '↓' : '→';
+      
+      html += `
+        <div class="comparison-card">
+          <div class="comparison-header">
+            <div class="comparison-icon">📆</div>
+            <div class="comparison-title">So với quý trước</div>
+          </div>
+          <div class="comparison-stats">
+            <div class="comparison-stat">
+              <div class="comparison-stat-label">Quý này</div>
+              <div class="comparison-stat-value">${comparison.qoq.current.totalCV}</div>
+              <div class="comparison-stat-change ${qoqTrend}">
+                ${qoqIcon} ${Math.abs(qoqGrowth)}%
+              </div>
+            </div>
+            <div class="comparison-stat">
+              <div class="comparison-stat-label">Quý trước</div>
+              <div class="comparison-stat-value">${comparison.qoq.previous.totalCV}</div>
+              <div class="comparison-stat-change">
+                ${comparison.qoq.previous.hired} tuyển được
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('comparisonGrid').innerHTML = html;
+    }
+    
+    function renderCharts(data) {
+      var html = `
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Phễu tuyển dụng</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="funnelChart"></canvas>
+          </div>
+        </div>
+        
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Phân bố nguồn CV</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="sourceChart"></canvas>
+          </div>
+        </div>
+        
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Xu hướng 30 ngày</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+        
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Tỷ lệ chuyển đổi</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="conversionChart"></canvas>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('chartsGrid').innerHTML = html;
+      
+      // Draw charts
+      setTimeout(function() {
+        drawFunnelChart(data.kpis);
+        drawSourceChart(data.sources);
+        drawTrendChart(data.trend);
+        drawConversionChart(data.kpis);
+      }, 100);
+    }
+    
+    function drawFunnelChart(kpis) {
+      new Chart(document.getElementById('funnelChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Tổng CV', 'Sàng lọc', 'Phỏng vấn', 'Đạt', 'Offer', 'Tuyển'],
+          datasets: [{
+            data: [
+              kpis.totalCV,
+              kpis.screening,
+              kpis.interviewed,
+              kpis.passedInterview,
+              kpis.offered,
+              kpis.hired
+            ],
+            backgroundColor: [
+              '#0066cc',
+              '#00a86b',
+              '#ff8c00',
+              '#7c3aed',
+              '#dc3545',
+              '#00a86b'
+            ],
+            borderRadius: 8,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              borderRadius: 8,
+              titleFont: { size: 14, weight: 'bold' },
+              bodyFont: { size: 13 }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 12 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f3f4f6' },
+              ticks: { font: { size: 12 } }
+            }
+          }
+        }
+      });
+    }
+    
+    function drawSourceChart(sources) {
+      if (sources.length === 0) return;
+      
+      new Chart(document.getElementById('sourceChart'), {
+        type: 'doughnut',
+        data: {
+          labels: sources.slice(0, 7).map(s => s.name),
+          datasets: [{
+            data: sources.slice(0, 7).map(s => s.count),
+            backgroundColor: [
+              '#0066cc', '#00a86b', '#ff8c00', '#7c3aed',
+              '#dc3545', '#17a2b8', '#6c757d'
+            ],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 15,
+                font: { size: 12 },
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              borderRadius: 8
+            }
+          }
+        }
+      });
+    }
+    
+    function drawTrendChart(trend) {
+      if (trend.length === 0) return;
+      
+      new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: trend.map(t => t.date),
+          datasets: [{
+            label: 'Số CV nhận được',
+            data: trend.map(t => t.count),
+            borderColor: '#00a86b',
+            backgroundColor: 'rgba(0, 168, 107, 0.1)',
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#00a86b',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              borderRadius: 8
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f3f4f6' },
+              ticks: { font: { size: 12 } }
+            }
+          }
+        }
+      });
+    }
+    
+    function drawConversionChart(kpis) {
+      new Chart(document.getElementById('conversionChart'), {
+        type: 'line',
+        data: {
+          labels: ['CV', 'Sàng lọc', 'PV', 'Đạt', 'Offer', 'Tuyển'],
+          datasets: [{
+            label: 'Tỷ lệ %',
+            data: [
+              100,
+              parseFloat(kpis.screeningRate),
+              parseFloat(kpis.interviewRate),
+              parseFloat(kpis.passRate),
+              parseFloat(kpis.offerRate),
+              parseFloat(kpis.hireRate)
+            ],
+            borderColor: '#7c3aed',
+            backgroundColor: 'rgba(124, 58, 237, 0.1)',
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#7c3aed',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              borderRadius: 8,
+              callbacks: {
+                label: function(context) {
+                  return context.parsed.y.toFixed(1) + '%';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 12 } }
+            },
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: '#f3f4f6' },
+              ticks: {
+                font: { size: 12 },
+                callback: function(value) {
+                  return value + '%';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+    
+    function renderSourceROI(sourceROI) {
+      if (!sourceROI || sourceROI.length === 0) {
+        document.getElementById('sourceROITable').innerHTML = '<p style="padding: 20px; text-align: center; color: #6b7280;">Chưa có dữ liệu</p>';
+        return;
+      }
+      
+      var html = '<table><thead><tr>';
+      html += '<th>Nguồn</th>';
+      html += '<th>Tổng CV</th>';
+      html += '<th>Đã tuyển</th>';
+      html += '<th>Tỷ lệ tuyển</th>';
+      html += '<th>Điểm AI TB</th>';
+      html += '<th>Chi phí/người</th>';
+      html += '<th>Chất lượng</th>';
+      html += '</tr></thead><tbody>';
+      
+      sourceROI.forEach(function(row) {
+        var qualityClass = row.quality === 'Cao' ? 'quality-high' : 
+                          row.quality === 'Trung bình' ? 'quality-medium' : 'quality-low';
+        
+        html += '<tr>';
+        html += '<td><strong>' + row.source + '</strong></td>';
+        html += '<td>' + row.totalCV + '</td>';
+        html += '<td><strong>' + row.hired + '</strong></td>';
+        html += '<td><span class="badge badge-primary">' + row.hireRate + '%</span></td>';
+        html += '<td><span class="badge badge-info">' + row.avgScore + '/10</span></td>';
+        html += '<td>$' + row.costPerHire.toLocaleString() + '</td>';
+        html += '<td><span class="quality-indicator ' + qualityClass + '">' + row.quality + '</span></td>';
+        html += '</tr>';
+      });
+      
+      html += '</tbody></table>';
+      document.getElementById('sourceROITable').innerHTML = html;
+    }
+    
+    function renderRecruiterPerformance(recruiters) {
+      if (!recruiters || recruiters.length === 0) {
+        document.getElementById('recruiterTable').innerHTML = '<p style="padding: 20px; text-align: center; color: #6b7280;">Chưa có dữ liệu</p>';
+        return;
+      }
+      
+      var html = '<table><thead><tr>';
+      html += '<th>Hạng</th>';
+      html += '<th>Recruiter</th>';
+      html += '<th>Tổng CV</th>';
+      html += '<th>Sàng lọc</th>';
+      html += '<th>Phỏng vấn</th>';
+      html += '<th>Đã tuyển</th>';
+      html += '<th>Tỷ lệ tuyển</th>';
+      html += '</tr></thead><tbody>';
+      
+      recruiters.forEach(function(row, index) {
+        var rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : 'normal';
+        
+        html += '<tr>';
+        html += '<td><div class="rank ' + rankClass + '">' + (index + 1) + '</div></td>';
+        html += '<td><strong>' + row.recruiter + '</strong></td>';
+        html += '<td>' + row.totalCV + '</td>';
+        html += '<td>' + row.screening + '</td>';
+        html += '<td>' + row.interviewed + '</td>';
+        html += '<td><strong style="color: var(--success);">' + row.hired + '</strong></td>';
+        html += '<td><span class="badge badge-success">' + row.hireRate + '%</span></td>';
+        html += '</tr>';
+      });
+      
+      html += '</tbody></table>';
+      document.getElementById('recruiterTable').innerHTML = html;
+    }
+    
+    function renderPositionAnalysis(positions) {
+      if (!positions || positions.length === 0) {
+        document.getElementById('positionTable').innerHTML = '<p style="padding: 20px; text-align: center; color: #6b7280;">Chưa có dữ liệu</p>';
+        return;
+      }
+      
+      var html = '<table><thead><tr>';
+      html += '<th>Vị trí</th>';
+      html += '<th>Tổng CV</th>';
+      html += '<th>Sàng lọc</th>';
+      html += '<th>Phỏng vấn</th>';
+      html += '<th>Đã tuyển</th>';
+      html += '<th>Tỷ lệ tuyển</th>';
+      html += '<th>Tỷ lệ chuyển đổi</th>';
+      html += '</tr></thead><tbody>';
+      
+      positions.forEach(function(row) {
+        html += '<tr>';
+        html += '<td><strong>' + row.position + '</strong></td>';
+        html += '<td>' + row.totalCV + '</td>';
+        html += '<td>' + row.screening + '</td>';
+        html += '<td>' + row.interviewed + '</td>';
+        html += '<td><strong>' + row.hired + '</strong></td>';
+        html += '<td><span class="badge badge-primary">' + row.hireRate + '%</span></td>';
+        html += '<td><span class="badge badge-success">' + row.conversionRate + '%</span></td>';
+        html += '</tr>';
+      });
+      
+      html += '</tbody></table>';
+      document.getElementById('positionTable').innerHTML = html;
+    }
+    
+    function renderDropoffAnalysis(dropoff) {
+      if (!dropoff || dropoff.length === 0) {
+        document.getElementById('dropoffAnalysis').innerHTML = '<p style="padding: 20px; text-align: center; color: #6b7280;">Chưa có dữ liệu</p>';
+        return;
+      }
+      
+      var html = '';
+      dropoff.forEach(function(stage) {
+        html += `
+          <div class="dropoff-stage">
+            <div class="dropoff-stage-name">${stage.stage}</div>
+            <div class="dropoff-metrics">
+              <div class="dropoff-value">
+                <div class="dropoff-number" style="color: var(--danger);">${stage.dropped}</div>
+                <div class="dropoff-label">Rớt</div>
+              </div>
+              <div class="dropoff-value">
+                <div class="dropoff-number">${stage.dropRate}%</div>
+                <div class="dropoff-label">Tỷ lệ rớt</div>
+              </div>
+              <div class="dropoff-value">
+                <div class="dropoff-number" style="color: var(--success);">${stage.remaining}</div>
+                <div class="dropoff-label">Còn lại</div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      
+      document.getElementById('dropoffAnalysis').innerHTML = html;
+    }
+    
+    function renderTopCandidates(candidates) {
+      if (!candidates || candidates.length === 0) {
+        document.getElementById('topCandidatesTable').innerHTML = '<p style="padding: 20px; text-align: center; color: #6b7280;">Chưa có dữ liệu</p>';
+        return;
+      }
+      
+      var html = '<table><thead><tr>';
+      html += '<th>Hạng</th>';
+      html += '<th>Họ tên</th>';
+      html += '<th>Vị trí</th>';
+      html += '<th>Điểm AI</th>';
+      html += '<th>Trạng thái</th>';
+      html += '</tr></thead><tbody>';
+      
+      candidates.forEach(function(c, index) {
+        var rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : 'normal';
+        var score = parseFloat(c.score);
+        var badgeClass = score >= 8 ? 'badge-success' : score >= 6 ? 'badge-info' : 'badge-warning';
+        
+        html += '<tr>';
+        html += '<td><div class="rank ' + rankClass + '">' + (index + 1) + '</div></td>';
+        html += '<td><strong>' + c.name + '</strong></td>';
+        html += '<td>' + c.position + '</td>';
+        html += '<td><span class="badge ' + badgeClass + '">' + c.score + '/10</span></td>';
+        html += '<td>' + c.status + '</td>';
+        html += '</tr>';
+      });
+      
+      html += '</tbody></table>';
+      document.getElementById('topCandidatesTable').innerHTML = html;
+    }
+    
+    function downloadReport() {
+      if (!dashboardData) {
+        alert('Chưa có dữ liệu!');
+        return;
+      }
+      
+      var csv = '\uFEFF';
+      csv += 'BÁO CÁO PHÂN TÍCH TUYỂN DỤNG\n';
+      csv += 'Ngày tạo: ' + new Date().toLocaleString('vi-VN') + '\n\n';
+      
+      csv += 'CHỈ SỐ QUAN TRỌNG\n';
+      csv += 'Chỉ số,Giá trị\n';
+      csv += 'Tổng CV,' + dashboardData.kpis.totalCV + '\n';
+      csv += 'CV mới,' + dashboardData.kpis.newCV + '\n';
+      csv += 'Đã sàng lọc,' + dashboardData.kpis.screening + ' (' + dashboardData.kpis.screeningRate + '%)\n';
+      csv += 'Đã phỏng vấn,' + dashboardData.kpis.interviewed + ' (' + dashboardData.kpis.interviewRate + '%)\n';
+      csv += 'Đạt phỏng vấn,' + dashboardData.kpis.passedInterview + ' (' + dashboardData.kpis.passRate + '%)\n';
+      csv += 'Đã gửi offer,' + dashboardData.kpis.offered + ' (' + dashboardData.kpis.offerRate + '%)\n';
+      csv += 'Đã tuyển,' + dashboardData.kpis.hired + ' (' + dashboardData.kpis.hireRate + '%)\n';
+      csv += 'Thời gian TB tuyển,' + dashboardData.kpis.avgTimeToHire + ' ngày\n';
+      csv += 'TL chấp nhận offer,' + dashboardData.kpis.offerAcceptance + '%\n';
+      csv += 'TL đến PV,' + dashboardData.kpis.showRate + '%\n';
+      csv += 'Điểm AI TB,' + dashboardData.kpis.avgAIScore + '/10\n';
+      csv += 'Chi phí/người,$' + dashboardData.kpis.costPerHire + '\n';
+      
+      csv += '\n\nPHÂN TÍCH ROI THEO NGUỒN\n';
+      csv += 'Nguồn,Tổng CV,Đã tuyển,Tỷ lệ tuyển,Điểm TB,Chi phí/người,Chất lượng\n';
+      dashboardData.sourceROI.forEach(function(s) {
+        csv += '"' + s.source + '",' + s.totalCV + ',' + s.hired + ',' + s.hireRate + '%,' + s.avgScore + ',$' + s.costPerHire + ',"' + s.quality + '"\n';
+      });
+      
+      csv += '\n\nHIỆU SUẤT RECRUITER\n';
+      csv += 'Recruiter,Tổng CV,Sàng lọc,Phỏng vấn,Đã tuyển,Tỷ lệ tuyển\n';
+      dashboardData.recruiterPerformance.forEach(function(r) {
+        csv += '"' + r.recruiter + '",' + r.totalCV + ',' + r.screening + ',' + r.interviewed + ',' + r.hired + ',' + r.hireRate + '%\n';
+      });
+      
+      csv += '\n\nTOP ỨNG VIÊN\n';
+      csv += 'Hạng,Họ tên,Vị trí,Điểm AI,Trạng thái\n';
+      dashboardData.topCandidates.forEach(function(c, i) {
+        csv += (i + 1) + ',"' + c.name + '","' + c.position + '",' + c.score + ',"' + c.status + '"\n';
+      });
+      
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var link = document.createElement('a');
+      var url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'bao-cao-tuyen-dung-' + new Date().toISOString().split('T')[0] + '.csv');
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+  
+</body>
+</html>

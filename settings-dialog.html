@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 13px;
+      color: #202124;
+      background: #f8f9fa;
+      padding: 24px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    
+    .header-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    
+    .header h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 8px;
+    }
+    
+    .header p {
+      font-size: 13px;
+      color: #5f6368;
+    }
+    
+    .settings-container {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    .section {
+      margin-bottom: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid #e8eaed;
+    }
+    
+    .section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .section-icon {
+      font-size: 16px;
+    }
+    
+    .section-description {
+      font-size: 12px;
+      color: #5f6368;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+    
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #202124;
+      margin-bottom: 6px;
+    }
+    
+    .form-label .required {
+      color: #ea4335;
+      margin-left: 2px;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #202124;
+      transition: all 0.2s;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+    }
+    
+    .form-input::placeholder {
+      color: #9aa0a6;
+    }
+    
+    .form-hint {
+      font-size: 11px;
+      color: #5f6368;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    
+    .form-hint a {
+      color: #1a73e8;
+      text-decoration: none;
+    }
+    
+    .form-hint a:hover {
+      text-decoration: underline;
+    }
+    
+    .toggle-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+    }
+    
+    .toggle-info {
+      flex: 1;
+    }
+    
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #202124;
+      margin-bottom: 2px;
+    }
+    
+    .toggle-description {
+      font-size: 11px;
+      color: #5f6368;
+    }
+    
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+    
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #dadce0;
+      transition: 0.3s;
+      border-radius: 24px;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    
+    input:checked + .toggle-slider {
+      background-color: #1a73e8;
+    }
+    
+    input:checked + .toggle-slider:before {
+      transform: translateX(20px);
+    }
+    
+    .info-box {
+      background: #e8f5e9;
+      border: 1px solid #81c784;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .info-box-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2e7d32;
+      margin-bottom: 4px;
+    }
+    
+    .info-box-text {
+      font-size: 11px;
+      color: #2e7d32;
+      line-height: 1.4;
+    }
+    
+    .warning-box {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .warning-box-text {
+      font-size: 11px;
+      color: #856404;
+      line-height: 1.4;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 2px solid #e8eaed;
+    }
+    
+    .btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-secondary {
+      background: white;
+      color: #5f6368;
+      border: 1px solid #dadce0;
+    }
+    
+    .btn-secondary:hover {
+      background: #f8f9fa;
+    }
+    
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #1557b0;
+      box-shadow: 0 2px 8px rgba(26,115,232,0.3);
+    }
+    
+    .btn-primary:disabled {
+      background: #dadce0;
+      cursor: not-allowed;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+    
+    .loading.active {
+      display: block;
+    }
+    
+    .spinner {
+      border: 3px solid #f3f4f6;
+      border-top: 3px solid #1a73e8;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .success-message {
+      display: none;
+      background: #e8f5e9;
+      border: 1px solid #81c784;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    
+    .success-message.active {
+      display: block;
+    }
+    
+    .success-message-text {
+      font-size: 13px;
+      color: #2e7d32;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="header">
+    <div class="header-icon">⚙️</div>
+    <h2>Cài đặt CV Scanner Pro</h2>
+    <p>Cấu hình hệ thống và tùy chỉnh theo nhu cầu</p>
+  </div>
+  
+  <div class="settings-container">
+    
+    <div class="success-message" id="successMessage">
+      <div class="success-message-text">✅ Đã lưu cài đặt thành công!</div>
+    </div>
+    
+    <div id="loadingScreen" class="loading">
+      <div class="spinner"></div>
+      <div>Đang tải cài đặt...</div>
+    </div>
+    
+    <form id="settingsForm" style="display: none;">
+      
+      <!-- API Configuration -->
+      <div class="section">
+        <div class="section-title">
+          <span class="section-icon">🔑</span>
+          <span>Cấu hình API</span>
+        </div>
+        <div class="section-description">
+          Cấu hình Gemini API để hệ thống có thể phân tích CV tự động
+        </div>
+        
+        <div class="info-box">
+          <div class="info-box-title">💡 Lấy API Key miễn phí</div>
+          <div class="info-box-text">
+            Truy cập <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a> 
+            để tạo API key miễn phí (15 requests/phút)
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">
+            Gemini API Key<span class="required">*</span>
+          </label>
+          <input 
+            type="password" 
+            class="form-input" 
+            id="geminiApiKey"
+            placeholder="AIzaSy..."
+            required
+          >
+          <div class="form-hint">
+            API key sẽ được lưu an toàn và chỉ bạn có thể truy cập
+          </div>
+        </div>
+      </div>
+      
+      <!-- Email Configuration -->
+      <div class="section">
+        <div class="section-title">
+          <span class="section-icon">📧</span>
+          <span>Cấu hình Email</span>
+        </div>
+        <div class="section-description">
+          Tùy chỉnh thông tin hiển thị khi gửi email cho ứng viên
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Tên người gửi</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            id="emailFromName"
+            placeholder="CV Scanner Pro"
+          >
+          <div class="form-hint">
+            Tên này sẽ hiển thị trong email gửi đến ứng viên
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Email Reply-To</label>
+          <input 
+            type="email" 
+            class="form-input" 
+            id="emailReplyTo"
+            placeholder="recruitment@company.com"
+          >
+          <div class="form-hint">
+            Email nhận phản hồi từ ứng viên (để trống nếu dùng email hiện tại)
+          </div>
+        </div>
+      </div>
+      
+      <!-- Dashboard Configuration -->
+      <div class="section">
+        <div class="section-title">
+          <span class="section-icon">📊</span>
+          <span>Cấu hình Dashboard</span>
+        </div>
+        <div class="section-description">
+          Tùy chỉnh cách Dashboard cập nhật dữ liệu
+        </div>
+        
+        <div class="toggle-group">
+          <div class="toggle-info">
+            <div class="toggle-label">Tự động refresh Dashboard</div>
+            <div class="toggle-description">
+              Dashboard sẽ tự động cập nhật mỗi ngày lúc 8h sáng
+            </div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="dashboardAutoRefresh">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      
+      <!-- Talent Pool Configuration -->
+      <div class="section">
+        <div class="section-title">
+          <span class="section-icon">💼</span>
+          <span>Cấu hình Talent Pool</span>
+        </div>
+        <div class="section-description">
+          Tùy chỉnh cách hệ thống quản lý Talent Pool
+        </div>
+        
+        <div class="toggle-group">
+          <div class="toggle-info">
+            <div class="toggle-label">Tự động gán Tags</div>
+            <div class="toggle-description">
+              Hệ thống tự động gán tags cho ứng viên (junior, senior, potential, v.v.)
+            </div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="autoTagEnabled">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      
+      <!-- System Info -->
+      <div class="section">
+        <div class="section-title">
+          <span class="section-icon">ℹ️</span>
+          <span>Thông tin hệ thống</span>
+        </div>
+        
+        <div style="font-size: 12px; color: #5f6368; line-height: 1.6;">
+          <div style="margin-bottom: 4px;">
+            <strong>Version:</strong> <span id="systemVersion">3.0.0-PRODUCTION</span>
+          </div>
+          <div style="margin-bottom: 4px;">
+            <strong>Build Date:</strong> <span id="systemBuildDate">2025-01-29</span>
+          </div>
+          <div>
+            <strong>Sheet ID:</strong> <span id="systemSheetId" style="font-family: monospace; font-size: 10px;">Loading...</span>
+          </div>
+        </div>
+      </div>
+      
+    </form>
+    
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="google.script.host.close()">
+        Hủy
+      </button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveSettings()">
+        💾 Lưu cài đặt
+      </button>
+    </div>
+    
+  </div>
+  
+  <script>
+    function loadSettings() {
+      document.getElementById('loadingScreen').classList.add('active');
+      
+      google.script.run
+        .withSuccessHandler(function(settings) {
+          document.getElementById('geminiApiKey').value = settings.geminiApiKey || '';
+          document.getElementById('emailFromName').value = settings.emailFromName || 'CV Scanner Pro';
+          document.getElementById('emailReplyTo').value = settings.emailReplyTo || '';
+          document.getElementById('dashboardAutoRefresh').checked = settings.dashboardAutoRefresh || false;
+          document.getElementById('autoTagEnabled').checked = settings.autoTagEnabled !== false;
+          
+          document.getElementById('loadingScreen').classList.remove('active');
+          document.getElementById('settingsForm').style.display = 'block';
+        })
+        .withFailureHandler(function(error) {
+          alert('❌ Lỗi khi tải cài đặt: ' + error);
+          document.getElementById('loadingScreen').classList.remove('active');
+          document.getElementById('settingsForm').style.display = 'block';
+        })
+        .getSettings();
+    }
+    
+    function loadSystemInfo() {
+      google.script.run
+        .withSuccessHandler(function(info) {
+          document.getElementById('systemVersion').textContent = info.version;
+          document.getElementById('systemBuildDate').textContent = info.buildDate;
+          document.getElementById('systemSheetId').textContent = info.sheetId;
+        })
+        .getSystemInfo();
+    }
+    
+    function saveSettings() {
+      const apiKey = document.getElementById('geminiApiKey').value.trim();
+      
+      if (!apiKey) {
+        alert('⚠️ Vui lòng nhập Gemini API Key!');
+        document.getElementById('geminiApiKey').focus();
+        return;
+      }
+      
+      if (!apiKey.startsWith('AIzaSy')) {
+        const confirm = window.confirm(
+          'API Key không đúng định dạng (thường bắt đầu bằng "AIzaSy").\n\n' +
+          'Bạn có chắc muốn lưu?'
+        );
+        if (!confirm) return;
+      }
+      
+      const settings = {
+        geminiApiKey: apiKey,
+        emailFromName: document.getElementById('emailFromName').value.trim() || 'CV Scanner Pro',
+        emailReplyTo: document.getElementById('emailReplyTo').value.trim(),
+        dashboardAutoRefresh: document.getElementById('dashboardAutoRefresh').checked,
+        autoTagEnabled: document.getElementById('autoTagEnabled').checked
+      };
+      
+      document.getElementById('saveBtn').disabled = true;
+      document.getElementById('saveBtn').textContent = 'Đang lưu...';
+      
+      google.script.run
+        .withSuccessHandler(function(success) {
+          if (success) {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('active');
+            
+            setTimeout(function() {
+              successMsg.classList.remove('active');
+            }, 3000);
+            
+            document.getElementById('saveBtn').textContent = '✅ Đã lưu';
+            
+            setTimeout(function() {
+              document.getElementById('saveBtn').disabled = false;
+              document.getElementById('saveBtn').textContent = '💾 Lưu cài đặt';
+            }, 2000);
+          } else {
+            alert('❌ Lỗi khi lưu cài đặt. Vui lòng thử lại.');
+            document.getElementById('saveBtn').disabled = false;
+            document.getElementById('saveBtn').textContent = '💾 Lưu cài đặt';
+          }
+        })
+        .withFailureHandler(function(error) {
+          alert('❌ Lỗi: ' + error);
+          document.getElementById('saveBtn').disabled = false;
+          document.getElementById('saveBtn').textContent = '💾 Lưu cài đặt';
+        })
+        .saveSettings(settings);
+    }
+    
+    window.onload = function() {
+      loadSettings();
+      loadSystemInfo();
+    };
+  </script>
+  
+</body>
+</html>

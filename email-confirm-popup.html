@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 13px;
+      color: #202124;
+      background: #f8f9fa;
+      padding: 24px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    
+    .header-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    
+    .header h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 8px;
+    }
+    
+    .header p {
+      font-size: 13px;
+      color: #5f6368;
+    }
+    
+    .warning-box {
+      background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+      border: 2px solid #ffc107;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .warning-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .warning-icon {
+      font-size: 20px;
+    }
+    
+    .warning-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #856404;
+    }
+    
+    .warning-text {
+      font-size: 13px;
+      color: #856404;
+      line-height: 1.5;
+    }
+    
+    .summary-box {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .summary-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .summary-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .stat-item {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 6px;
+      border-left: 3px solid #1a73e8;
+    }
+    
+    .stat-label {
+      font-size: 11px;
+      color: #5f6368;
+      margin-bottom: 4px;
+    }
+    
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a73e8;
+    }
+    
+    .email-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #e8eaed;
+      border-radius: 6px;
+    }
+    
+    .email-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .email-list::-webkit-scrollbar-track {
+      background: #f1f3f4;
+    }
+    
+    .email-list::-webkit-scrollbar-thumb {
+      background: #dadce0;
+      border-radius: 3px;
+    }
+    
+    .status-group {
+      border-bottom: 1px solid #f1f3f4;
+    }
+    
+    .status-group:last-child {
+      border-bottom: none;
+    }
+    
+    .status-group-header {
+      background: #f8f9fa;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #5f6368;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    .status-badge {
+      background: #1a73e8;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+    
+    .email-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f8f9fa;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .email-item:hover {
+      background: #f8f9fa;
+    }
+    
+    .email-item:last-child {
+      border-bottom: none;
+    }
+    
+    .email-icon {
+      font-size: 16px;
+    }
+    
+    .email-info {
+      flex: 1;
+    }
+    
+    .email-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #202124;
+      margin-bottom: 2px;
+    }
+    
+    .email-address {
+      font-size: 11px;
+      color: #5f6368;
+    }
+    
+    .email-preview {
+      font-size: 11px;
+      color: #5f6368;
+      font-style: italic;
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      padding-top: 20px;
+      border-top: 2px solid #e8eaed;
+    }
+    
+    .btn {
+      padding: 12px 32px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-secondary {
+      background: white;
+      color: #5f6368;
+      border: 1px solid #dadce0;
+    }
+    
+    .btn-secondary:hover {
+      background: #f8f9fa;
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #ea4335 0%, #d33b2c 100%);
+      color: white;
+      box-shadow: 0 2px 4px rgba(234,67,53,0.3);
+    }
+    
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #d33b2c 0%, #c5342a 100%);
+      box-shadow: 0 4px 8px rgba(234,67,53,0.4);
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+    }
+    
+    .spinner {
+      border: 3px solid #f3f4f6;
+      border-top: 3px solid #1a73e8;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .checkbox-container {
+      background: #e8f5e9;
+      border: 1px solid #81c784;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .checkbox-container input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    
+    .checkbox-label {
+      font-size: 13px;
+      color: #2e7d32;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="header">
+    <div class="header-icon">⚠️</div>
+    <h2>Xác nhận gửi Email</h2>
+    <p>Kiểm tra kỹ trước khi gửi</p>
+  </div>
+  
+  <div class="warning-box">
+    <div class="warning-header">
+      <span class="warning-icon">🚨</span>
+      <span class="warning-title">Cảnh báo quan trọng</span>
+    </div>
+    <div class="warning-text">
+      Email sẽ được gửi ngay lập tức và <strong>không thể hoàn tác</strong>. 
+      Vui lòng kiểm tra kỹ danh sách ứng viên và nội dung email trước khi xác nhận.
+    </div>
+  </div>
+  
+  <div id="contentContainer">
+    <div class="loading">
+      <div class="spinner"></div>
+      <div>Đang tải thông tin...</div>
+    </div>
+  </div>
+  
+  <div class="actions" id="actionsContainer" style="display: none;">
+    <button class="btn btn-secondary" onclick="google.script.host.close()">
+      ✕ Hủy
+    </button>
+    <button class="btn btn-danger" id="confirmBtn" onclick="confirmSend()">
+      📤 Gửi ngay
+    </button>
+  </div>
+  
+  <script>
+    let emailData = null;
+    let confirmedByUser = false;
+    
+    function initialize(selectedRows) {
+      if (!selectedRows || selectedRows.length === 0) {
+        showError('Không có email nào được chọn');
+        return;
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(data) {
+          emailData = data;
+          renderEmailSummary(data);
+        })
+        .withFailureHandler(function(error) {
+          showError('Lỗi khi tải dữ liệu: ' + error);
+        })
+        .getEmailConfirmData(selectedRows);
+    }
+    
+    function renderEmailSummary(data) {
+      const container = document.getElementById('contentContainer');
+      
+      const groupedByStatus = {};
+      let totalEmails = 0;
+      
+      data.forEach(function(email) {
+        if (!groupedByStatus[email.status]) {
+          groupedByStatus[email.status] = [];
+        }
+        groupedByStatus[email.status].push(email);
+        totalEmails++;
+      });
+      
+      const statusCount = Object.keys(groupedByStatus).length;
+      
+      let html = `
+        <div class="summary-box">
+          <div class="summary-title">
+            📊 Tổng quan
+          </div>
+          
+          <div class="summary-stats">
+            <div class="stat-item">
+              <div class="stat-label">Tổng số email</div>
+              <div class="stat-value">${totalEmails}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Số loại trạng thái</div>
+              <div class="stat-value">${statusCount}</div>
+            </div>
+          </div>
+          
+          <div class="email-list">
+      `;
+      
+      for (var status in groupedByStatus) {
+        const emails = groupedByStatus[status];
+        
+        html += `
+          <div class="status-group">
+            <div class="status-group-header">
+              <span>${status}</span>
+              <span class="status-badge">${emails.length}</span>
+            </div>
+        `;
+        
+        emails.forEach(function(email) {
+          html += `
+            <div class="email-item">
+              <span class="email-icon">📧</span>
+              <div class="email-info">
+                <div class="email-name">${email.name}</div>
+                <div class="email-address">${email.email}</div>
+              </div>
+              <div class="email-preview">${email.preview || 'Email tự động'}</div>
+            </div>
+          `;
+        });
+        
+        html += `</div>`;
+      }
+      
+      html += `
+          </div>
+          
+          <div class="checkbox-container">
+            <input 
+              type="checkbox" 
+              id="confirmCheckbox" 
+              onchange="toggleConfirmButton()"
+            >
+            <label for="confirmCheckbox" class="checkbox-label">
+              ✓ Tôi đã kiểm tra và xác nhận gửi ${totalEmails} email
+            </label>
+          </div>
+        </div>
+      `;
+      
+      container.innerHTML = html;
+      document.getElementById('actionsContainer').style.display = 'flex';
+      document.getElementById('confirmBtn').disabled = true;
+    }
+    
+    function toggleConfirmButton() {
+      const checkbox = document.getElementById('confirmCheckbox');
+      const btn = document.getElementById('confirmBtn');
+      
+      btn.disabled = !checkbox.checked;
+      confirmedByUser = checkbox.checked;
+    }
+    
+    function confirmSend() {
+      if (!confirmedByUser) {
+        alert('Vui lòng tick vào checkbox xác nhận trước khi gửi!');
+        return;
+      }
+      
+      const finalConfirm = confirm(
+        '🚨 XÁC NHẬN LẦN CUỐI\n\n' +
+        'Email sẽ được gửi NGAY LẬP TỨC và KHÔNG THỂ HOÀN TÁC.\n\n' +
+        'Bạn có chắc chắn muốn tiếp tục?'
+      );
+      
+      if (!finalConfirm) {
+        return;
+      }
+      
+      sendEmails();
+    }
+    
+    function sendEmails() {
+      document.getElementById('contentContainer').innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <div>Đang gửi ${emailData.length} emails...</div>
+          <div style="font-size: 11px; color: #5f6368; margin-top: 8px;">
+            Vui lòng không đóng cửa sổ này
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('confirmBtn').disabled = true;
+      
+      const rowIndices = emailData.map(function(e) { return e.rowIndex; });
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          showSuccessDialog(result);
+        })
+        .withFailureHandler(function(error) {
+          alert('❌ Lỗi khi gửi email: ' + error);
+          google.script.host.close();
+        })
+        .sendBatchEmails(rowIndices);
+    }
+    
+    function showSuccessDialog(result) {
+      const container = document.getElementById('contentContainer');
+      
+      let resultHtml = `
+        <div style="text-align: center; padding: 40px;">
+          <div style="font-size: 64px; margin-bottom: 16px;">
+            ${result.failed === 0 ? '✅' : '⚠️'}
+          </div>
+          <h2 style="color: #202124; margin-bottom: 8px;">
+            ${result.failed === 0 ? 'Hoàn tất!' : 'Hoàn tất với lỗi'}
+          </h2>
+          <div style="font-size: 14px; color: #5f6368; margin-bottom: 24px;">
+            Đã gửi ${result.sent}/${result.total} emails thành công
+          </div>
+      `;
+      
+      if (result.failed > 0) {
+        resultHtml += `
+          <div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px; padding: 16px; margin-bottom: 16px; text-align: left;">
+            <div style="font-weight: 600; color: #856404; margin-bottom: 8px;">
+              ⚠️ ${result.failed} email gửi thất bại:
+            </div>
+            <div style="font-size: 12px; color: #856404;">
+              ${result.errors.join('<br>')}
+            </div>
+          </div>
+        `;
+      }
+      
+      resultHtml += `
+          <button class="btn btn-secondary" onclick="google.script.host.close()" style="margin-top: 16px;">
+            Đóng
+          </button>
+        </div>
+      `;
+      
+      container.innerHTML = resultHtml;
+      document.getElementById('actionsContainer').style.display = 'none';
+    }
+    
+    function showError(message) {
+      document.getElementById('contentContainer').innerHTML = `
+        <div style="text-align: center; padding: 40px;">
+          <div style="font-size: 48px; margin-bottom: 16px;">❌</div>
+          <div style="font-size: 14px; color: #ea4335;">${message}</div>
+          <button class="btn btn-secondary" onclick="google.script.host.close()" style="margin-top: 20px;">
+            Đóng
+          </button>
+        </div>
+      `;
+      document.getElementById('actionsContainer').style.display = 'none';
+    }
+    
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const selectedRowsParam = urlParams.get('rows');
+      
+      if (selectedRowsParam) {
+        const selectedRows = JSON.parse(selectedRowsParam);
+        initialize(selectedRows);
+      } else {
+        showError('Không tìm thấy dữ liệu email');
+      }
+    };
+  </script>
+  
+</body>
+</html>

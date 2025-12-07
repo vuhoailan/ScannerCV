@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 13px;
+      color: #202124;
+      background: #f8f9fa;
+      padding: 24px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    
+    .header-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    .header h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 8px;
+    }
+    
+    .header p {
+      font-size: 13px;
+      color: #5f6368;
+    }
+    
+    .progress-container {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .progress-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #202124;
+    }
+    
+    .progress-percentage {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1a73e8;
+    }
+    
+    .progress-bar-container {
+      width: 100%;
+      height: 12px;
+      background: #e8eaed;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #1a73e8 0%, #4285f4 100%);
+      border-radius: 6px;
+      transition: width 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255,255,255,0.3) 50%, 
+        transparent 100%
+      );
+      animation: shimmer 1.5s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #5f6368;
+    }
+    
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .email-list-container {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    
+    .email-list-header {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-bottom: 2px solid #e8eaed;
+      font-size: 13px;
+      font-weight: 600;
+      color: #202124;
+    }
+    
+    .email-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .email-list::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .email-list::-webkit-scrollbar-track {
+      background: #f1f3f4;
+    }
+    
+    .email-list::-webkit-scrollbar-thumb {
+      background: #dadce0;
+      border-radius: 4px;
+    }
+    
+    .email-list::-webkit-scrollbar-thumb:hover {
+      background: #bdc1c6;
+    }
+    
+    .email-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f3f4;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.2s;
+    }
+    
+    .email-item:last-child {
+      border-bottom: none;
+    }
+    
+    .email-item.sending {
+      background: #e3f2fd;
+    }
+    
+    .email-item.success {
+      background: #e8f5e9;
+    }
+    
+    .email-item.failed {
+      background: #ffebee;
+    }
+    
+    .status-icon {
+      font-size: 18px;
+      min-width: 24px;
+      text-align: center;
+    }
+    
+    .status-icon.pending {
+      color: #9e9e9e;
+    }
+    
+    .status-icon.sending {
+      animation: rotate 1s linear infinite;
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .status-icon.success {
+      color: #34a853;
+    }
+    
+    .status-icon.failed {
+      color: #ea4335;
+    }
+    
+    .email-info {
+      flex: 1;
+    }
+    
+    .email-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #202124;
+      margin-bottom: 2px;
+    }
+    
+    .email-address {
+      font-size: 11px;
+      color: #5f6368;
+    }
+    
+    .email-status {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    
+    .email-status.pending {
+      background: #f1f3f4;
+      color: #5f6368;
+    }
+    
+    .email-status.sending {
+      background: #e3f2fd;
+      color: #1a73e8;
+    }
+    
+    .email-status.success {
+      background: #e8f5e9;
+      color: #34a853;
+    }
+    
+    .email-status.failed {
+      background: #ffebee;
+      color: #ea4335;
+    }
+    
+    .summary-box {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      display: none;
+    }
+    
+    .summary-box.visible {
+      display: block;
+    }
+    
+    .summary-icon {
+      font-size: 64px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    
+    .summary-title {
+      font-size: 20px;
+      font-weight: 600;
+      text-align: center;
+      color: #202124;
+      margin-bottom: 8px;
+    }
+    
+    .summary-text {
+      font-size: 14px;
+      text-align: center;
+      color: #5f6368;
+      margin-bottom: 24px;
+    }
+    
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .summary-stat {
+      text-align: center;
+      padding: 16px;
+      background: #f8f9fa;
+      border-radius: 6px;
+    }
+    
+    .summary-stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .summary-stat-value.success {
+      color: #34a853;
+    }
+    
+    .summary-stat-value.failed {
+      color: #ea4335;
+    }
+    
+    .summary-stat-value.total {
+      color: #1a73e8;
+    }
+    
+    .summary-stat-label {
+      font-size: 11px;
+      color: #5f6368;
+      text-transform: uppercase;
+    }
+    
+    .error-list {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    
+    .error-list-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #856404;
+      margin-bottom: 8px;
+    }
+    
+    .error-list-items {
+      font-size: 12px;
+      color: #856404;
+      line-height: 1.6;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #1557b0;
+      box-shadow: 0 2px 8px rgba(26,115,232,0.3);
+    }
+    
+    .time-remaining {
+      text-align: center;
+      font-size: 12px;
+      color: #5f6368;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="header">
+    <div class="header-icon" id="headerIcon">📤</div>
+    <h2 id="headerTitle">Đang gửi Email</h2>
+    <p id="headerSubtitle">Vui lòng không đóng cửa sổ này</p>
+  </div>
+  
+  <div class="progress-container" id="progressContainer">
+    <div class="progress-header">
+      <div class="progress-label">Tiến độ gửi email</div>
+      <div class="progress-percentage" id="progressPercentage">0%</div>
+    </div>
+    
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+    </div>
+    
+    <div class="progress-stats">
+      <div class="stat-item">
+        <span>✓</span>
+        <span>Thành công: <strong id="successCount">0</strong></span>
+      </div>
+      <div class="stat-item">
+        <span>⏳</span>
+        <span>Đang gửi: <strong id="sendingCount">0</strong></span>
+      </div>
+      <div class="stat-item">
+        <span>❌</span>
+        <span>Thất bại: <strong id="failedCount">0</strong></span>
+      </div>
+    </div>
+    
+    <div class="time-remaining" id="timeRemaining"></div>
+  </div>
+  
+  <div class="email-list-container" id="emailListContainer">
+    <div class="email-list-header">
+      📋 Danh sách email (<span id="totalEmails">0</span>)
+    </div>
+    <div class="email-list" id="emailList">
+      <!-- Email items will be inserted here -->
+    </div>
+  </div>
+  
+  <div class="summary-box" id="summaryBox">
+    <div class="summary-icon" id="summaryIcon">✅</div>
+    <div class="summary-title" id="summaryTitle">Hoàn tất gửi email!</div>
+    <div class="summary-text" id="summaryText">Tất cả email đã được xử lý</div>
+    
+    <div class="summary-stats">
+      <div class="summary-stat">
+        <div class="summary-stat-value total" id="summaryTotal">0</div>
+        <div class="summary-stat-label">Tổng số</div>
+      </div>
+      <div class="summary-stat">
+        <div class="summary-stat-value success" id="summarySuccess">0</div>
+        <div class="summary-stat-label">Thành công</div>
+      </div>
+      <div class="summary-stat">
+        <div class="summary-stat-value failed" id="summaryFailed">0</div>
+        <div class="summary-stat-label">Thất bại</div>
+      </div>
+    </div>
+    
+    <div class="error-list" id="errorList" style="display: none;">
+      <div class="error-list-title">⚠️ Chi tiết lỗi:</div>
+      <div class="error-list-items" id="errorListItems"></div>
+    </div>
+    
+    <button class="btn btn-primary" onclick="google.script.host.close()">
+      Đóng
+    </button>
+  </div>
+  
+  <script>
+    let emails = [];
+    let currentIndex = 0;
+    let successCount = 0;
+    let failedCount = 0;
+    let errors = [];
+    let startTime = Date.now();
+    
+    function initialize(emailList) {
+      emails = emailList;
+      
+      document.getElementById('totalEmails').textContent = emails.length;
+      
+      renderEmailList();
+      
+      startSending();
+    }
+    
+    function renderEmailList() {
+      const container = document.getElementById('emailList');
+      let html = '';
+      
+      emails.forEach(function(email, index) {
+        html += `
+          <div class="email-item" id="email-${index}">
+            <div class="status-icon pending" id="icon-${index}">⏸</div>
+            <div class="email-info">
+              <div class="email-name">${email.name}</div>
+              <div class="email-address">${email.email}</div>
+            </div>
+            <div class="email-status pending" id="status-${index}">Chờ gửi</div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    function startSending() {
+      sendNextEmail();
+    }
+    
+    function sendNextEmail() {
+      if (currentIndex >= emails.length) {
+        showSummary();
+        return;
+      }
+      
+      const email = emails[currentIndex];
+      const index = currentIndex;
+      
+      updateEmailStatus(index, 'sending');
+      
+      google.script.run
+        .withSuccessHandler(function(success) {
+          if (success) {
+            successCount++;
+            updateEmailStatus(index, 'success');
+          } else {
+            failedCount++;
+            errors.push(email.name + ' (' + email.email + ')');
+            updateEmailStatus(index, 'failed');
+          }
+          
+          updateProgress();
+          currentIndex++;
+          
+          setTimeout(sendNextEmail, 500);
+        })
+        .withFailureHandler(function(error) {
+          failedCount++;
+          errors.push(email.name + ': ' + error);
+          updateEmailStatus(index, 'failed');
+          
+          updateProgress();
+          currentIndex++;
+          
+          setTimeout(sendNextEmail, 500);
+        })
+        .sendSingleEmail(email.rowIndex);
+    }
+    
+    function updateEmailStatus(index, status) {
+      const item = document.getElementById('email-' + index);
+      const icon = document.getElementById('icon-' + index);
+      const statusLabel = document.getElementById('status-' + index);
+      
+      item.className = 'email-item ' + status;
+      icon.className = 'status-icon ' + status;
+      statusLabel.className = 'email-status ' + status;
+      
+      if (status === 'sending') {
+        icon.textContent = '⏳';
+        statusLabel.textContent = 'Đang gửi...';
+      } else if (status === 'success') {
+        icon.textContent = '✓';
+        statusLabel.textContent = 'Đã gửi';
+      } else if (status === 'failed') {
+        icon.textContent = '✕';
+        statusLabel.textContent = 'Thất bại';
+      }
+      
+      item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    
+    function updateProgress() {
+      const total = emails.length;
+      const processed = successCount + failedCount;
+      const percentage = Math.round((processed / total) * 100);
+      
+      document.getElementById('progressBar').style.width = percentage + '%';
+      document.getElementById('progressPercentage').textContent = percentage + '%';
+      
+      document.getElementById('successCount').textContent = successCount;
+      document.getElementById('sendingCount').textContent = Math.max(0, 1 - (processed === total ? 1 : 0));
+      document.getElementById('failedCount').textContent = failedCount;
+      
+      const elapsed = Date.now() - startTime;
+      const avgTime = processed > 0 ? elapsed / processed : 0;
+      const remaining = (total - processed) * avgTime;
+      
+      if (remaining > 0 && processed < total) {
+        const seconds = Math.ceil(remaining / 1000);
+        document.getElementById('timeRemaining').textContent = 
+          'Thời gian còn lại: ~' + seconds + ' giây';
+      }
+    }
+    
+    function showSummary() {
+      document.getElementById('headerIcon').textContent = failedCount === 0 ? '✅' : '⚠️';
+      document.getElementById('headerTitle').textContent = 'Hoàn tất!';
+      document.getElementById('headerSubtitle').textContent = 'Đã gửi xong tất cả email';
+      
+      document.getElementById('progressContainer').style.display = 'none';
+      document.getElementById('emailListContainer').style.display = 'none';
+      
+      const summaryBox = document.getElementById('summaryBox');
+      summaryBox.classList.add('visible');
+      
+      document.getElementById('summaryIcon').textContent = failedCount === 0 ? '✅' : '⚠️';
+      document.getElementById('summaryTitle').textContent = 
+        failedCount === 0 ? 'Hoàn tất gửi email!' : 'Hoàn tất với lỗi';
+      document.getElementById('summaryText').textContent = 
+        `Đã gửi ${successCount}/${emails.length} emails thành công`;
+      
+      document.getElementById('summaryTotal').textContent = emails.length;
+      document.getElementById('summarySuccess').textContent = successCount;
+      document.getElementById('summaryFailed').textContent = failedCount;
+      
+      if (failedCount > 0) {
+        document.getElementById('errorList').style.display = 'block';
+        document.getElementById('errorListItems').innerHTML = 
+          errors.map(function(e) { return '• ' + e; }).join('<br>');
+      }
+    }
+    
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const emailsParam = urlParams.get('emails');
+      
+      if (emailsParam) {
+        const emailList = JSON.parse(emailsParam);
+        initialize(emailList);
+      } else {
+        document.getElementById('headerIcon').textContent = '❌';
+        document.getElementById('headerTitle').textContent = 'Lỗi';
+        document.getElementById('headerSubtitle').textContent = 'Không tìm thấy dữ liệu';
+      }
+    };
+  </script>
+  
+</body>
+</html>
